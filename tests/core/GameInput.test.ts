@@ -229,3 +229,70 @@ describe('Game keyboard shortcuts', () => {
     expect(resetGame).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Game audio transitions', () => {
+  it('stops start music when race begins', () => {
+    const stop = vi.fn()
+    const showHUD = vi.fn()
+    const spawnAIBots = vi.fn()
+    const fakeState = createGameState([
+      {
+        id: 'player',
+        color: '#00EEFF',
+        position: { x: 0, y: 0.5, z: 0 },
+        trail: [],
+        alive: true,
+        speed: 20,
+        turnAngle: 0,
+      },
+    ])
+    const fakeGame: any = {
+      audio: { stop },
+      ui: { showHUD },
+      gameState: fakeState,
+      spawnAIBots,
+      playerAlive: false,
+    }
+
+    ;(Game.prototype as any).beginRace.call(fakeGame)
+
+    expect(stop).toHaveBeenCalledWith('start-music')
+    expect(showHUD).toHaveBeenCalledTimes(1)
+    expect(spawnAIBots).toHaveBeenCalledTimes(1)
+    expect(fakeGame.playerAlive).toBe(true)
+  })
+})
+
+describe('Game scoreboard entries', () => {
+  it('preserves the player name that was active when each score was recorded', () => {
+    const fakeGame: any = {
+      scoreboard: [],
+      ui: { getPlayerName: () => 'ALPHA' },
+    }
+
+    ;(Game.prototype as any).recordScore.call(fakeGame, 100)
+    fakeGame.ui.getPlayerName = () => 'BETA'
+    ;(Game.prototype as any).recordScore.call(fakeGame, 90)
+
+    expect(fakeGame.scoreboard).toEqual([
+      { name: 'ALPHA', score: 100 },
+      { name: 'BETA', score: 90 },
+    ])
+  })
+
+  it('clears scoreboard when resetting all progress', () => {
+    const resetGame = vi.fn()
+    const setPlayerName = vi.fn()
+    const fakeGame: any = {
+      scoreboard: [{ name: 'ALPHA', score: 100 }],
+      ui: { setPlayerName },
+      resetGame,
+    }
+
+    ;(Game.prototype as any).resetAllProgress.call(fakeGame)
+
+    expect(fakeGame.scoreboard).toEqual([])
+    expect(setPlayerName).toHaveBeenCalledWith('')
+    expect(resetGame).toHaveBeenCalledTimes(1)
+  })
+})

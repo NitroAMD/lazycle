@@ -13,6 +13,7 @@ export default class UIManager {
 
   private bindEvents(): void {
     this.menuElement?.addEventListener('click', (event) => this.handleClick(event))
+    this.hudElement?.addEventListener('click', (event) => this.handleClick(event))
 
     document.addEventListener('keydown', (e) => this.handleKeyDown(e))
   }
@@ -37,8 +38,12 @@ export default class UIManager {
   }
 
   startGame(): void {
-    this.showHUD()
+    window.dispatchEvent(new CustomEvent('reset'))
     window.dispatchEvent(new CustomEvent('game-start'))
+  }
+
+  resetProgress(): void {
+    window.dispatchEvent(new CustomEvent('reset-all'))
   }
 
   showOptions(): void {
@@ -84,7 +89,7 @@ export default class UIManager {
     }
   }
 
-  updateScoreboard(scores: number[], name?: string): void {
+  updateScoreboard(scores: Array<{ name: string; score: number }>): void {
     const scoreboardList = document.getElementById('scoreboard-list')
     if (!scoreboardList) return
 
@@ -93,9 +98,14 @@ export default class UIManager {
       return
     }
 
-    const displayName = name || this.playerName || '(unnamed)'
     scoreboardList.innerHTML = scores
-      .map((score, index) => `<li><span class="player-name">${this.escapeHtml(displayName)}</span>#${index + 1}<span>${score}</span></li>`)
+      .map((entry, index) => `
+        <li>
+          <span class="score-rank">#${index + 1}</span>
+          <span class="player-name">${this.escapeHtml(entry.name || '(unnamed)')}</span>
+          <span class="score-value">${entry.score}</span>
+        </li>
+      `)
       .join('')
   }
 
@@ -145,6 +155,16 @@ export default class UIManager {
 
     if (target.id === 'btn-options-back') {
       this.renderMainMenu()
+      return
+    }
+
+    if (target.id === 'btn-reset-race') {
+      this.startGame()
+      return
+    }
+
+    if (target.id === 'btn-reset-all') {
+      this.resetProgress()
     }
   }
 
@@ -162,6 +182,7 @@ export default class UIManager {
         </div>
         <button id="btn-start">Start Race</button>
         <button id="btn-options">Options</button>
+        <button id="btn-reset-all">Reset All</button>
       </div>
     `
   }

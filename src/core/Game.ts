@@ -32,6 +32,11 @@ interface BotState {
   alive: boolean
 }
 
+interface ScoreEntry {
+  name: string
+  score: number
+}
+
 export function computeFrameDeltaSeconds(
   timestamp: number,
   lastTimestamp: number
@@ -61,7 +66,7 @@ export default class Game {
   private lastTime: number
   private bots: BotState[]
   private playerAlive: boolean
-  private scoreboard: number[]
+  private scoreboard: ScoreEntry[]
 
   constructor() {
     this.renderer = new Renderer()
@@ -98,12 +103,14 @@ export default class Game {
 
     this.audio.init()
     this.ui.showMenu()
-    this.ui.updateScoreboard(this.scoreboard, this.ui.getPlayerName())
+    this.ui.updateScoreboard(this.scoreboard)
+    this.audio.play('start-music')
 
     window.addEventListener('keydown', (e) => this.onKeyDown(e))
     window.addEventListener('game-start', () => this.beginRace())
     window.addEventListener('input', (e) => this.onInput(e))
     window.addEventListener('reset', () => this.resetGame())
+    window.addEventListener('reset-all', () => this.resetAllProgress())
 
     requestAnimationFrame((t) => this.animate(t))
   }
@@ -252,11 +259,13 @@ export default class Game {
           <div id="menu-buttons">
             <button id="btn-restart">${won ? 'Play Again' : 'Try Again'}</button>
             <button id="btn-options">Options</button>
+            <button id="btn-reset-all">Reset All</button>
           </div>
         `
       }
     }
     this.ui.updateScoreboard(this.scoreboard)
+    this.audio.play('start-music')
     const restartBtn = document.getElementById('btn-restart')
     if (restartBtn) {
       restartBtn.addEventListener('click', () => {
@@ -267,6 +276,7 @@ export default class Game {
   }
 
   private beginRace(): void {
+    this.audio.stop('start-music')
     this.gameState = startRace(this.gameState, Date.now())
     this.ui.showHUD()
     this.playerAlive = true
@@ -432,13 +442,21 @@ export default class Game {
     this.ui.updateHealth(100)
     this.ui.showMenu()
     this.ui.updateScoreboard(this.scoreboard)
+    this.audio.play('start-music')
+  }
+
+  private resetAllProgress(): void {
+    this.scoreboard = []
+    this.ui.setPlayerName('')
+    this.resetGame()
   }
 
   private recordScore(score: number): void {
     if (score <= 0) return
 
-    this.scoreboard.push(score)
-    this.scoreboard.sort((a, b) => b - a)
+    const name = this.ui.getPlayerName().trim() || '(unnamed)'
+    this.scoreboard.push({ name, score })
+    this.scoreboard.sort((a, b) => b.score - a.score)
     this.scoreboard = this.scoreboard.slice(0, 5)
   }
 

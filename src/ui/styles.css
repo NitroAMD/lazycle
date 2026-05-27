@@ -44,6 +44,7 @@ body {
 #hud-top {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 24px 32px;
   color: #00eeff;
   font-size: 16px;
@@ -51,6 +52,37 @@ body {
   letter-spacing: 3px;
   text-shadow: 0 0 12px rgba(0, 238, 255, 0.7), 0 0 25px rgba(0, 238, 255, 0.3);
   text-transform: uppercase;
+}
+
+#hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#btn-reset-race {
+  pointer-events: auto;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #00eeff;
+  background: rgba(0, 238, 255, 0.08);
+  border: 1px solid rgba(0, 238, 255, 0.55);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#btn-reset-race:hover {
+  background: rgba(0, 238, 255, 0.14);
+  border-color: #00eeff;
+  color: #ffffff;
+}
+
+#btn-reset-race:active {
+  background: rgba(0, 238, 255, 0.2);
 }
 
 #hud-bottom {
@@ -194,7 +226,7 @@ body {
   position: absolute;
   right: 32px;
   top: 32px;
-  width: 220px;
+  width: 320px;
   padding: 18px 20px;
   border: 1px solid rgba(0, 238, 255, 0.5);
   border-radius: 6px;
@@ -223,18 +255,30 @@ body {
 #scoreboard-list li {
   font-size: 12px;
   letter-spacing: 1.5px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
   text-transform: uppercase;
-  gap: 12px;
-  word-break: break-word;
+  column-gap: 10px;
+  white-space: nowrap;
+}
+
+#scoreboard-list li .score-rank {
+  color: rgba(170, 216, 245, 0.9);
+  text-align: left;
 }
 
 #scoreboard-list li .player-name {
   color: #00eeff;
   text-shadow: 0 0 6px rgba(0, 238, 255, 0.5);
   font-weight: 700;
-  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+#scoreboard-list li .score-value {
+  color: #e8faff;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 #scoreboard-list li.scoreboard-empty {
@@ -276,6 +320,28 @@ body {
 #menu-buttons button:active {
   background: rgba(0, 238, 255, 0.2);
   box-shadow: 0 0 25px rgba(0, 238, 255, 0.5);
+}
+
+#btn-reset-all {
+  margin-top: 4px;
+  padding: 9px 18px !important;
+  font-size: 11px !important;
+  letter-spacing: 1.8px !important;
+  color: rgba(165, 210, 238, 0.9) !important;
+  border-color: rgba(120, 175, 210, 0.4) !important;
+  background: rgba(35, 70, 95, 0.18) !important;
+}
+
+#btn-reset-all:hover {
+  color: #d7efff !important;
+  border-color: rgba(150, 210, 245, 0.65) !important;
+  background: rgba(55, 105, 140, 0.28) !important;
+  box-shadow: 0 0 10px rgba(0, 170, 220, 0.18) !important;
+}
+
+#btn-reset-all:active {
+  background: rgba(75, 130, 165, 0.36) !important;
+  box-shadow: 0 0 12px rgba(0, 170, 220, 0.22) !important;
 }
 
 .name-input-container {
@@ -371,7 +437,7 @@ body {
     position: static;
     margin-top: 24px;
     width: 100%;
-    max-width: 280px;
+    max-width: 360px;
   }
 
   #menu-overlay {
