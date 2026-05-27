@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAZYCLE - a fast-paced lightcycle game inspired by classic Tron-like gameplay</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="/src/ui/styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="ui-layer">
+      <div id="hud" class="hidden">
+        <div id="hud-top">
+          <span id="score-display">Score: 0</span>
+          <span id="lap-display">Lap: 1</span>
+        </div>
+        <div id="hud-bottom">
+          <span id="health-label">Shield</span>
+          <div id="health-bar">
+            <div id="health-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div id="menu-overlay">
+        <div id="menu-content">
+          <h1>LAZYCLE</h1>
+          <p class="tagline">a fast-paced lightcycle game inspired by classic Tron-like gameplay</p>
+          <div id="menu-buttons">
+            <button id="btn-start">Start Race</button>
+            <button id="btn-options">Options</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/index.ts"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import Game from '../../src/core/Game'
+import Lightcycle from '../../src/cycle/Lightcycle'
+import { checkWallCollision } from '../../src/collision'
+import { createGameState, startRace } from '../../src/gamestate'
+
+function createInputEvent(key: string): Event {
+  return new CustomEvent('input', {
+    detail: { key, type: 'keydown' },
+  }) as Event
+}
+
+function createFakeGame(racing = true) {
+  const cycle = new Lightcycle(
+    new THREE.Vector3(0, 0.5, 0),
+    new THREE.Vector3(0, 0, 1)
+  )
+  const baseState = createGameState([
+    {
+      id: 'player',
+      color: '#00EEFF',
+      position: { x: 0, y: 0.5, z: 0 },
+      trail: [],
+      alive: true,
+      speed: 20,
+      turnAngle: 0,
+    },
+  ])
+
+  const fakeGame: any = {
+    gameState: racing ? startRace(baseState, Date.now()) : baseState,
+    cycleManager: {
+      getDirection: () => cycle.getDirection(),
+      turnLeft: () => cycle.turn(-1),
+      turnRight: () => cycle.turn(1),
+    },
+  }
+  fakeGame.turnToward = (targetDirection: THREE.Vector3) => (
+    Game.prototype as any
+  ).turnToward.call(fakeGame, targetDirection)
+
+  const onInput = (Game.prototype as any).onInput.bind(fakeGame) as (
+    event: Event
+  ) => void
+
+  return { cycle, onInput }
+}
+
+describe('Game input handling', () => {
+  it.each(['ArrowLeft', 'a', 'A'])('turns left for %s', (key) => {
+    const { cycle, onInput } = createFakeGame(true)
+
+    onInput(createInputEvent(key))
+
+    expect(cycle.getDirection().x).toBe(-1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+  })
+
+  it.each(['ArrowRight', 'd', 'D'])('turns right for %s', (key) => {
+    const { cycle, onInput } = createFakeGame(true)
+
+    onInput(createInputEvent(key))
+
+    expect(cycle.getDirection().x).toBe(1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+  })
+
+  it('keeps left intent on repeated ArrowLeft presses', () => {
+    const { cycle, onInput } = createFakeGame(true)
+
+    onInput(createInputEvent('ArrowLeft'))
+    expect(cycle.getDirection().x).toBe(-1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+
+    onInput(createInputEvent('ArrowLeft'))
+    expect(cycle.getDirection().x).toBe(-1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+  })
+
+  it('keeps right intent on repeated ArrowRight presses', () => {
+    const { cycle, onInput } = createFakeGame(true)
+
+    onInput(createInputEvent('ArrowRight'))
+    expect(cycle.getDirection().x).toBe(1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+
+    onInput(createInputEvent('ArrowRight'))
+    expect(cycle.getDirection().x).toBe(1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+  })
+
+  it.each(['ArrowUp', 'w', 'W'])(
+    'maps to screen-up lane (negative Z) for %s',
+    (key) => {
+      const { cycle, onInput } = createFakeGame(true)
+
+      onInput(createInputEvent('ArrowLeft'))
+      onInput(createInputEvent(key))
+
+      expect(cycle.getDirection().x).toBeCloseTo(0)
+      expect(cycle.getDirection().z).toBe(-1)
+    }
+  )
+
+  it.each(['ArrowDown', 's', 'S'])(
+    'maps to screen-down lane (positive Z) for %s',
+    (key) => {
+      const { cycle, onInput } = createFakeGame(true)
+
+      onInput(createInputEvent('ArrowRight'))
+      onInput(createInputEvent(key))
+
+      expect(cycle.getDirection().x).toBeCloseTo(0)
+      expect(cycle.getDirection().z).toBe(1)
+    }
+  )
+
+  it('ignores reverse absolute direction input for ArrowUp', () => {
+    const { cycle, onInput } = createFakeGame(true)
+    onInput(createInputEvent('ArrowLeft'))
+    onInput(createInputEvent('ArrowUp'))
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(-1)
+
+    onInput(createInputEvent('ArrowDown'))
+
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(-1)
+  })
+
+  it('ignores reverse absolute direction input for ArrowDown', () => {
+    const { cycle, onInput } = createFakeGame(true)
+    onInput(createInputEvent('ArrowDown'))
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(1)
+
+    onInput(createInputEvent('ArrowUp'))
+
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(1)
+  })
+
+  it('does not invert ArrowUp and ArrowDown after lateral turns', () => {
+    const { cycle, onInput } = createFakeGame(true)
+
+    onInput(createInputEvent('ArrowLeft'))
+    onInput(createInputEvent('ArrowUp'))
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(-1)
+
+    onInput(createInputEvent('ArrowLeft'))
+    onInput(createInputEvent('ArrowDown'))
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(1)
+  })
+
+  it('ignores immediate opposite horizontal direction input', () => {
+    const { cycle, onInput } = createFakeGame(true)
+
+    onInput(createInputEvent('ArrowLeft'))
+    expect(cycle.getDirection().x).toBe(-1)
+    expect(Math.abs(cycle.getDirection().z)).toBe(0)
+
+    onInput(createInputEvent('ArrowRight'))
+    expect(cycle.getDirection().x).toBe(-1)
+    expect(cycle.getDirection().z).toBeCloseTo(0)
+  })
+
+  it('ignores arrow input while race is not active', () => {
+    const { cycle, onInput } = createFakeGame(false)
+
+    onInput(createInputEvent('ArrowLeft'))
+    onInput(createInputEvent('ArrowRight'))
+
+    expect(cycle.getDirection().x).toBeCloseTo(0)
+    expect(cycle.getDirection().z).toBe(1)
+  })
+
+  it('does not hit a wall prematurely during rapid direction changes', () => {
+    const { cycle, onInput } = createFakeGame(true)
+    const delta = 1 / 30
+    let collision = null
+
+    for (let frame = 0; frame < 90; frame++) {
+      if (frame === 10) onInput(createInputEvent('ArrowLeft'))
+      if (frame === 25) onInput(createInputEvent('ArrowUp'))
+      if (frame === 40) onInput(createInputEvent('ArrowRight'))
+
+      cycle.advance(delta)
+      const pos = cycle.getPosition()
+      collision = checkWallCollision({ x: pos.x, y: pos.y, z: pos.z }, 0.5)
+      if (collision) break
+    }
+
+    expect(collision).toBeNull()
+  })
+})
