@@ -13,6 +13,12 @@ function createUIFixture(): void {
           <button id="btn-options">Options</button>
         </div>
       </div>
+      <aside id="scoreboard-panel">
+        <h2>Scoreboard</h2>
+        <ol id="scoreboard-list">
+          <li class="scoreboard-empty">No scores yet</li>
+        </ol>
+      </aside>
     </div>
   `
 }
@@ -37,5 +43,17 @@ describe('UIManager menu interactions', () => {
     expect(onStart).toHaveBeenCalledTimes(1)
 
     window.removeEventListener('game-start', onStart)
+  })
+
+  it('renders scoreboard entries in rank order', () => {
+    createUIFixture()
+    const ui = new UIManager()
+
+    ui.updateScoreboard([420, 210, 75])
+
+    const text = document.getElementById('scoreboard-list')?.textContent ?? ''
+    expect(text).toContain('#1420')
+    expect(text).toContain('#2210')
+    expect(text).toContain('#375')
   })
 })

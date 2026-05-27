@@ -1,10 +1,12 @@
 export default class UIManager {
   private hudElement: HTMLElement | null
   private menuElement: HTMLElement | null
+  private playerName: string
 
   constructor() {
     this.hudElement = document.getElementById('hud')
     this.menuElement = document.getElementById('menu-overlay')
+    this.playerName = ''
 
     this.bindEvents()
   }
@@ -47,6 +49,11 @@ export default class UIManager {
       <h1>Options</h1>
       <p>Controls & Setup</p>
       <div id="menu-buttons">
+        <div id="name-input-container" class="name-input-container">
+          <label for="options-name-input" class="name-input-label">Player Name</label>
+          <input id="options-name-input" type="text" placeholder="Player name" maxlength="20" value="${this.escapeHtml(this.playerName)}" />
+          <button id="btn-save-name" class="name-save-button">Save Name</button>
+        </div>
         <button id="btn-options-back">Back</button>
       </div>
       <p class="menu-help">Steer: ← / → or A / D</p>
@@ -77,6 +84,29 @@ export default class UIManager {
     }
   }
 
+  updateScoreboard(scores: number[], name?: string): void {
+    const scoreboardList = document.getElementById('scoreboard-list')
+    if (!scoreboardList) return
+
+    if (scores.length === 0) {
+      scoreboardList.innerHTML = '<li class="scoreboard-empty">No scores yet</li>'
+      return
+    }
+
+    const displayName = name || this.playerName || '(unnamed)'
+    scoreboardList.innerHTML = scores
+      .map((score, index) => `<li><span class="player-name">${this.escapeHtml(displayName)}</span>#${index + 1}<span>${score}</span></li>`)
+      .join('')
+  }
+
+  setPlayerName(name: string): void {
+    this.playerName = name
+  }
+
+  getPlayerName(): string {
+    return this.playerName
+  }
+
   private handleKeyDown(event: KeyboardEvent): void {
     window.dispatchEvent(new CustomEvent('input', {
       detail: {
@@ -91,12 +121,25 @@ export default class UIManager {
     if (!target) return
 
     if (target.id === 'btn-start') {
+      // Save name from main menu input before starting
+      const nameInput = document.getElementById('player-name-input') as HTMLInputElement | null
+      if (nameInput && nameInput.value.trim()) {
+        this.setPlayerName(nameInput.value.trim())
+      }
       this.startGame()
       return
     }
 
     if (target.id === 'btn-options') {
       this.showOptions()
+      return
+    }
+
+    if (target.id === 'btn-save-name') {
+      const nameInput = document.getElementById('options-name-input') as HTMLInputElement | null
+      if (nameInput && nameInput.value.trim()) {
+        this.setPlayerName(nameInput.value.trim())
+      }
       return
     }
 
@@ -113,9 +156,19 @@ export default class UIManager {
       <h1>LAZYCLE</h1>
       <p class="tagline">a fast-paced lightcycle game inspired by classic Tron-like gameplay</p>
       <div id="menu-buttons">
+        <div id="name-input-container" class="name-input-container">
+          <label for="player-name-input" class="name-input-label">Rider Name</label>
+          <input id="player-name-input" type="text" placeholder="Player name" maxlength="20" value="${this.escapeHtml(this.playerName)}" />
+        </div>
         <button id="btn-start">Start Race</button>
         <button id="btn-options">Options</button>
       </div>
     `
+  }
+
+  private escapeHtml(text: string): string {
+    const div = document.createElement('div')
+    div.textContent = text
+    return div.innerHTML
   }
 }

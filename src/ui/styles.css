@@ -190,6 +190,58 @@ body {
   text-transform: none;
 }
 
+#scoreboard-panel {
+  position: absolute;
+  right: 32px;
+  top: 32px;
+  width: 220px;
+  padding: 18px 20px;
+  border: 1px solid rgba(0, 238, 255, 0.5);
+  border-radius: 6px;
+  background: rgba(1, 6, 25, 0.72);
+  box-shadow:
+    0 0 12px rgba(0, 238, 255, 0.2),
+    inset 0 0 12px rgba(0, 238, 255, 0.08);
+}
+
+#scoreboard-panel h2 {
+  color: #00eeff;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+#scoreboard-list {
+  margin-left: 20px;
+  color: rgba(215, 235, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#scoreboard-list li {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  display: flex;
+  justify-content: space-between;
+  text-transform: uppercase;
+  gap: 12px;
+  word-break: break-word;
+}
+
+#scoreboard-list li .player-name {
+  color: #00eeff;
+  text-shadow: 0 0 6px rgba(0, 238, 255, 0.5);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#scoreboard-list li.scoreboard-empty {
+  letter-spacing: 1px;
+  opacity: 0.75;
+}
+
 #menu-buttons {
   display: flex;
   flex-direction: column;
@@ -226,6 +278,62 @@ body {
   box-shadow: 0 0 25px rgba(0, 238, 255, 0.5);
 }
 
+.name-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.name-input-label {
+  color: rgba(150, 225, 255, 0.95);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px rgba(0, 238, 255, 0.35);
+}
+
+#player-name-input,
+#options-name-input {
+  width: 280px;
+  padding: 10px 14px;
+  border: 1px solid rgba(0, 238, 255, 0.55);
+  border-radius: 6px;
+  background: rgba(6, 24, 58, 0.92);
+  color: #f2fbff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+  caret-color: #00eeff;
+  outline: none;
+  box-shadow:
+    inset 0 0 8px rgba(0, 238, 255, 0.18),
+    0 0 10px rgba(0, 238, 255, 0.22);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+#player-name-input::placeholder,
+#options-name-input::placeholder {
+  color: rgba(160, 205, 240, 0.55);
+}
+
+#player-name-input:focus,
+#options-name-input:focus {
+  border-color: rgba(0, 238, 255, 0.95);
+  background: rgba(8, 32, 72, 0.95);
+  box-shadow:
+    inset 0 0 10px rgba(0, 238, 255, 0.26),
+    0 0 16px rgba(0, 238, 255, 0.4);
+}
+
+.name-save-button {
+  padding: 10px 20px !important;
+  font-size: 12px !important;
+  letter-spacing: 2px !important;
+}
+
 /* ─── Game Over variant ─── */
 #menu-content h1.game-over {
   color: #ff3333;
@@ -257,5 +365,23 @@ body {
 
   #health-bar {
     width: 140px;
+  }
+
+  #scoreboard-panel {
+    position: static;
+    margin-top: 24px;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  #menu-overlay {
+    flex-direction: column;
+    padding: 24px;
+    gap: 20px;
+  }
+
+  #player-name-input,
+  #options-name-input {
+    width: min(280px, 80vw);
   }
 }

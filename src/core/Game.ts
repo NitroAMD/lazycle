@@ -61,6 +61,7 @@ export default class Game {
   private lastTime: number
   private bots: BotState[]
   private playerAlive: boolean
+  private scoreboard: number[]
 
   constructor() {
     this.renderer = new Renderer()
@@ -75,6 +76,7 @@ export default class Game {
     this.lastTime = 0
     this.bots = []
     this.playerAlive = true
+    this.scoreboard = []
   }
 
   start(): void {
@@ -96,6 +98,7 @@ export default class Game {
 
     this.audio.init()
     this.ui.showMenu()
+    this.ui.updateScoreboard(this.scoreboard, this.ui.getPlayerName())
 
     window.addEventListener('keydown', (e) => this.onKeyDown(e))
     window.addEventListener('game-start', () => this.beginRace())
@@ -234,6 +237,9 @@ export default class Game {
   }
 
   private showGameOver(): void {
+    const finalScore = Math.floor(this.score)
+    this.recordScore(finalScore)
+
     this.ui.showMenu()
     const menu = document.getElementById('menu-overlay')
     if (menu) {
@@ -242,7 +248,7 @@ export default class Game {
         const won = this.playerAlive
         content.innerHTML = `
           <h1 class="${won ? 'game-win' : 'game-over'}">${won ? 'YOU WIN!' : 'GAME OVER'}</h1>
-          <p>Score: ${Math.floor(this.score)}</p>
+          <p>Score: ${finalScore}</p>
           <div id="menu-buttons">
             <button id="btn-restart">${won ? 'Play Again' : 'Try Again'}</button>
             <button id="btn-options">Options</button>
@@ -250,6 +256,7 @@ export default class Game {
         `
       }
     }
+    this.ui.updateScoreboard(this.scoreboard)
     const restartBtn = document.getElementById('btn-restart')
     if (restartBtn) {
       restartBtn.addEventListener('click', () => {
@@ -305,11 +312,19 @@ export default class Game {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
+    if (this.isTypingTarget(event.target)) return
+
     if (event.key === 'r' || event.key === 'R') {
       event.preventDefault()
       this.resetGame()
       return
     }
+  }
+
+  private isTypingTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false
+    const tagName = target.tagName
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT' || target.isContentEditable
   }
 
   private onInput(event: Event): void {
@@ -376,8 +391,14 @@ export default class Game {
     }
     this.bots = []
 
-    // Clear trail meshes
+    // Remove current player model and clear old trail meshes before recreating CycleManager.
     const trailsGroup = this.cycleManager.getTrails()
+    const currentCycle = this.cycleManager.getCycle()
+    if (currentCycle) {
+      this.renderer.getScene().remove(currentCycle.getModel())
+    }
+    this.renderer.getScene().remove(trailsGroup)
+
     while (trailsGroup.children.length > 0) {
       const child = trailsGroup.children[0]
       trailsGroup.remove(child)
@@ -410,6 +431,15 @@ export default class Game {
     this.ui.updateLap(1)
     this.ui.updateHealth(100)
     this.ui.showMenu()
+    this.ui.updateScoreboard(this.scoreboard)
+  }
+
+  private recordScore(score: number): void {
+    if (score <= 0) return
+
+    this.scoreboard.push(score)
+    this.scoreboard.sort((a, b) => b - a)
+    this.scoreboard = this.scoreboard.slice(0, 5)
   }
 
   getConfig(): GameConfig {

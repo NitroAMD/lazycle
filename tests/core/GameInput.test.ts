@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import Game from '../../src/core/Game'
 import Lightcycle from '../../src/cycle/Lightcycle'
@@ -194,5 +194,38 @@ describe('Game input handling', () => {
     }
 
     expect(collision).toBeNull()
+  })
+})
+
+describe('Game keyboard shortcuts', () => {
+  it('ignores reset shortcut while typing in an input field', () => {
+    const resetGame = vi.fn()
+    const preventDefault = vi.fn()
+    const input = document.createElement('input')
+    const fakeGame: any = { resetGame, isTypingTarget: (Game.prototype as any).isTypingTarget }
+
+    ;(Game.prototype as any).onKeyDown.call(fakeGame, {
+      key: 'r',
+      target: input,
+      preventDefault,
+    })
+
+    expect(preventDefault).not.toHaveBeenCalled()
+    expect(resetGame).not.toHaveBeenCalled()
+  })
+
+  it('handles reset shortcut when not typing in a field', () => {
+    const resetGame = vi.fn()
+    const preventDefault = vi.fn()
+    const fakeGame: any = { resetGame, isTypingTarget: () => false }
+
+    ;(Game.prototype as any).onKeyDown.call(fakeGame, {
+      key: 'r',
+      target: document.body,
+      preventDefault,
+    })
+
+    expect(preventDefault).toHaveBeenCalledTimes(1)
+    expect(resetGame).toHaveBeenCalledTimes(1)
   })
 })
