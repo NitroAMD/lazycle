@@ -58,5 +58,17 @@ npm run preview
 - Start race: **Start Race** button
 - Turn left/right: **Left/Right arrows** or **A/D**
 - Directional assist: **Up/Down arrows** or **W/S**
-- Restart: **R**
+- Quick restart (keyboard): **R**
+- In-race restart (HUD): **Reset** button
 
+## Menu and scoreboard
+
+- Set your rider name from the main menu or **Options**.
+- Scores are tracked in a top-5 scoreboard shown on the front page.
+- Each score keeps the rider name that was active when that run ended.
+- **Reset All** clears both scoreboard entries and rider name.
+
+## Audio and bots
+
+- Menu/start screen includes built-in retro arcade-style background music.
+- Bot steering includes improved wall/trail lookahead and anti-loop behavior to reduce tight circling.
